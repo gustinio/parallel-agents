@@ -1,8 +1,11 @@
 # parallel-agents
 
-A terminal setup for working with several AI coding agents in parallel, using only the keyboard.
+A terminal setup for running several AI coding agents in parallel, using only the keyboard. It's just a short bash script and a tmux config.
 
-Agents often take minutes per task, so it pays to run two at once. In separate terminal tabs, though, it's easy to lose track of which one is waiting for you. Run `pa` in any repo and one command opens them side by side, with a shell below for reviewing, testing and Git. You can watch both, answer whichever asks, and check their work as it comes in.
+- `pa` opens two agents side by side in one tmux window, with a shell below for reviewing and testing their work.
+- The [tmux shortcuts](#shortcuts) let you add more agents, resize, zoom or close panes as tasks come and go.
+- `wts` opens a searchable menu of the repo's Git worktrees and takes you to the one you pick.
+- Each window is named after its worktree and branch, so you always know where you are.
 
 ```
 +-------------------+-------------------+
@@ -12,77 +15,104 @@ Agents often take minutes per task, so it pays to run two at once. In separate t
 +---------------------------------------+
 ```
 
-The layout is a starting point. The included tmux config turns the tmux shortcuts into single Alt keys, so you can reshape it as you work, without the mouse or the Ctrl+B prefix: split off a new pane, resize panes, zoom in on one agent's chat, open a new window, or jump between them.
+## Why
 
-It's one short bash script and a tmux config, easy to read and change.
+AI agents take time to finish, so I often run several in parallel, each in its own Git worktree. Flipping between terminal tabs and cd-ing between worktrees made it hard to know where to focus, which agent was waiting for me, or where I was. With everything in one window, I can see what each agent is doing and which one needs me.
+
+Each repo gets its own session. When agents are busy with a long task, I detach and leave them running, then run `pa` in another repo to work on something else. Running `pa` in the first repo again takes me back to where I left off.
 
 ## Install
 
-Works on Linux, macOS and Windows (WSL). You need [tmux](https://github.com/tmux/tmux) 3.1+, Git, [fzf](https://github.com/junegunn/fzf) (for `wts`) and an agent CLI such as [Claude Code](https://code.claude.com) or Codex.
+Works on Linux, macOS and Windows (WSL). You need tmux 3.1+, Git, fzf and an agent CLI such as [Claude Code](https://code.claude.com) or [Codex](https://github.com/openai/codex).
+
+**1. Install tmux and fzf**, if you don't have them:
 
 ```bash
-git clone https://github.com/gustinio/parallel-agents.git ~/dev/parallel-agents
+sudo apt install tmux fzf      # Ubuntu, Debian, WSL
+brew install tmux fzf          # macOS
 ```
 
-Then add to `~/.bashrc`:
+**2. Clone this repo.** It can go anywhere; this example uses `~/tools`, so change the paths in step 3 if you pick another folder:
 
 ```bash
-export PATH="$HOME/dev/parallel-agents:$PATH"
-source "$HOME/dev/parallel-agents/parallel-agents.bash"   # pa and wts
+git clone https://github.com/gustinio/parallel-agents.git ~/tools/parallel-agents
 ```
 
-For the [shortcuts](#shortcuts), add to `~/.tmux.conf` (optional):
+**3. Add `pa`, `wts` and the shortcuts**, then reload your shell:
 
-```tmux
-source-file ~/dev/parallel-agents/tmux.conf
+```bash
+rc=~/.bashrc   # ~/.zshrc on macOS
+echo 'export PATH="$HOME/tools/parallel-agents:$PATH"' >> $rc
+echo 'source "$HOME/tools/parallel-agents/parallel-agents.bash"' >> $rc
+echo 'source-file ~/tools/parallel-agents/tmux.conf' >> ~/.tmux.conf
+source $rc
 ```
+
+Skip the `~/.tmux.conf` line if you don't want the [shortcuts](#shortcuts). If tmux is already running, load them with `tmux source-file ~/.tmux.conf`.
 
 ## Use
 
 ```bash
-pa                    # start or reattach to this project's session, with claude
+pa                    # start or reattach to this repo's session, with claude
 pa codex              # same, with codex
-pa codex ~/code/app   # another project, from anywhere
-wts                   # jump to one of the project's worktrees
+pa codex ~/code/app   # another repo, from anywhere
+wts                   # jump to one of the repo's worktrees
 ```
 
-`pa` starts a session for the project, or reattaches if one is already running. Detach with Alt+Shift+X (Ctrl+B then D without the included config) and the agents keep going. Run `pa` again to get back.
+Detach with Alt+Shift+X (or Ctrl+B then D) and the agents keep running. Run `pa` again to get back.
 
-Both agents start in the project folder. To keep them out of each other's way, have each one work in its own Git worktree, a separate copy of the project: ask the agent, or make it a rule in the project's `AGENTS.md`. In the shell pane, `wts` gives a searchable list of the worktrees, so you can jump into one to review and test it.
+Both agents start in the repo folder. To keep them out of each other's way, ask them to work in separate Git worktrees, or make it a rule in the repo's `AGENTS.md`. Then use `wts` in the shell pane to jump into a worktree and review or test it.
 
 ## Shortcuts
 
-Alt works on panes and windows, Alt+Shift on the whole session. New panes and windows open in the current folder.
+These are the tmux shortcuts I use to switch quickly between agents. Ideally they're single Alt keys, but each one also works as Ctrl+B followed by the same key, which is what I use on my Mac. A key on its own acts on panes and windows, and with Shift it acts on the whole session, except Shift+arrows, which resize a pane.
 
-| Shortcut         | Action                                     |
-| ---------------- | ------------------------------------------ |
-| Alt+arrows       | Move between panes                         |
-| Alt+Shift+arrows | Resize a pane                              |
-| Alt+V or Alt+\|  | Split side by side                         |
-| Alt+S or Alt+-   | Split top and bottom                       |
-| Alt+Z            | Zoom a pane in and out                     |
-| Alt+X            | Close a pane (asks first)                  |
-| Alt+N            | New window                                 |
-| Alt+1 ... Alt+9  | Go to window 1 to 9                        |
-| Alt+Shift+X      | Detach (the agents keep running)           |
-| Alt+Shift+K      | Kill the session (asks first)              |
-| Alt+Shift+R      | Reload the tmux config after you change it |
+Feel free to change them to whatever suits you: add your own in `~/.tmux.conf`, below the `source-file` line, and they replace mine.
 
-Alt+| only works if your keyboard types `|` without AltGr. The letters work everywhere.
+| Alt              | Ctrl+B then    | Action                           |
+| ---------------- | -------------- | -------------------------------- |
+| Alt+arrows       | arrows         | Move between panes               |
+| Alt+Shift+arrows | Shift+arrows   | Resize a pane                    |
+| Alt+V            | V              | Split side by side               |
+| Alt+S            | S              | Split top and bottom             |
+| Alt+Z            | Z              | Zoom a pane in and out           |
+| Alt+X            | X              | Close a pane (asks first)        |
+| Alt+N            | N              | New window                       |
+| Alt+1 ... Alt+9  | 1 ... 9        | Go to window 1 to 9              |
+| Alt+Shift+X      | Shift+X        | Detach (the agents keep running) |
+| Alt+Shift+K      | Shift+K        | Kill the session (asks first)    |
+| Alt+Shift+R      | Shift+R        | Reload the config after editing  |
+
+<details>
+<summary>Using Alt on macOS</summary>
+
+Alt is the Option (⌥) key, but macOS terminals use it to type characters (⌥V types `√`) unless you set it to act as Meta. I recommend setting only the left Option key, so the right one still types characters like `@ [ ] { } |` that many keyboard layouts need it for.
+
+| Terminal  | Setting                                                      |
+| --------- | ------------------------------------------------------------ |
+| iTerm2    | Settings → Profiles → Keys → General → Left Option key: Esc+ |
+| Ghostty   | `macos-option-as-alt = left`                                 |
+| kitty     | `macos_option_as_alt left`                                   |
+| Alacritty | `option_as_alt = "OnlyLeft"` under `[window]`                |
+
+Terminal.app can only set both Option keys at once (Settings → Profiles → Keyboard → Use Option as Meta key), so on a non-US layout use Ctrl+B there instead.
+
+</details>
 
 ## Customize
 
 | To change                           | Edit                                                  |
 | ----------------------------------- | ----------------------------------------------------- |
-| The default agent                   | `export AGENT=codex` in `~/.bashrc`                   |
+| The default agent                   | `export AGENT=codex` in `~/.bashrc` or `~/.zshrc`     |
 | A different agent per pane          | `parallel-agents`, the `send-keys` lines under Layout |
 | Panes, sizes, extra windows         | `parallel-agents`, section Layout                     |
-| Shortcuts, status bar, window names | `tmux.conf`, `tmux-window-name`                       |
+| Shortcuts                           | `~/.tmux.conf`, below the `source-file` line          |
+| Status bar, window names            | `tmux.conf`, `tmux-window-name`                       |
 | The `pa` alias, `wts`               | `parallel-agents.bash`                                |
 
 ## Star
 
-Useful? Star it so more people can work faster with parallel agents.
+Useful? Star it so others can also work faster with parallel agents.
 
 ## License
 
