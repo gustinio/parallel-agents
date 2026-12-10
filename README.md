@@ -2,18 +2,12 @@
 
 A terminal setup for running several AI coding agents in parallel, using only the keyboard. It's just a short bash script and a tmux config.
 
+![Demo: pa opens two Claude Code agents and a shell, the Alt shortcuts move between, zoom and split panes, and wts jumps to a worktree](demos/overview.gif)
+
 - `pa` opens two agents side by side in one tmux window, with a shell below for reviewing and testing their work.
 - The [tmux shortcuts](#shortcuts) let you add more agents, resize, zoom or close panes as tasks come and go.
 - `wts` opens a searchable menu of the repo's Git worktrees and takes you to the one you pick.
 - Each window is named after its worktree and branch, so you always know where you are.
-
-```
-+-------------------+-------------------+
-| agent             | agent             |
-+-------------------+-------------------+
-| shell: review, tests, git             |
-+---------------------------------------+
-```
 
 ## Why
 
@@ -57,6 +51,16 @@ pa                    # start or reattach to this repo's session, with claude
 pa codex              # same, with codex
 pa codex ~/code/app   # another repo, from anywhere
 wts                   # jump to one of the repo's worktrees
+```
+
+`pa` opens this layout, one session per repo:
+
+```
++-------------------+-------------------+
+| agent             | agent             |
++-------------------+-------------------+
+| shell: review, tests, git             |
++---------------------------------------+
 ```
 
 Detach with Alt+Shift+X (or Ctrl+B then D) and the agents keep running. Run `pa` again to get back.
