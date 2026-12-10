@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# parallel-agents [agent] [dir] (or pa): open, or reattach to, a tmux session with two agents and a shell.
+set -euo pipefail
+
+##################################################
+# Agents
+##################################################
+
+AGENT="${AGENT:-claude}"
+if [[ $# -gt 0 && ! -d "$1" ]]; then
+    AGENT="$1"
+    shift
+fi
+
+##################################################
+# Session
+##################################################
+
+cd "${1:-$PWD}"
+
+# Linked worktrees and subfolders share the session of the main checkout.
+if common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+    ROOT=$(dirname "$common")
+else
+    ROOT=$PWD
+fi
+
+# tmux rewrites '.' and ':' in session names; the hash keeps same-named folders apart.
+safe() { printf %s "$1" | tr -c '[:alnum:]_-' '_'; }
+hash=$(printf %s "$ROOT" | sha1sum | cut -c1-6)
+SESSION="$(safe "${AGENT%% *}")-$(safe "${ROOT##*/}")-$hash"
+
+attach() {
+    if [[ -n "${TMUX:-}" ]]; then
+        exec tmux switch-client -t "=$SESSION"
+    else
+        exec tmux attach-session -t "=$SESSION"
+    fi
+}
+
+if tmux has-session -t "=$SESSION" 2>/dev/null; then
+    attach
+fi
+
+##################################################
+# Layout
+##################################################
+
+left=$(tmux new-session -d -s "$SESSION" -c "$ROOT" -P -F '#{pane_id}')
+shell=$(tmux split-window -t "$left" -v -l 35% -c "$ROOT" -P -F '#{pane_id}')
+right=$(tmux split-window -t "$left" -h -c "$ROOT" -P -F '#{pane_id}')
+
+tmux send-keys -t "$left" "$AGENT" C-m
+tmux send-keys -t "$right" "$AGENT" C-m
+tmux select-pane -t "$shell"
+
+attach

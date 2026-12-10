@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Prints "worktree:branch" for tmux window names, or the folder name outside git.
+
+root=$(git rev-parse --show-toplevel 2>/dev/null)
+
+if [ -z "$root" ]; then
+    basename "$PWD"
+    exit
+fi
+
+echo "$(basename "$root"):$(git branch --show-current 2>/dev/null)"
