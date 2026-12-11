@@ -13,6 +13,8 @@ A terminal setup for running several AI coding agents in parallel, using only th
 
 AI agents take time to finish, so I often run several in parallel, each in its own Git worktree. Flipping between terminal tabs and cd-ing between worktrees made it hard to know where to focus, which agent was waiting for me, or where I was. With everything in one window, I can see what each agent is doing and which one needs me.
 
+Tools like [workmux](https://github.com/raine/workmux) and [herdr](https://herdr.dev) do much more than this. The ones I've seen tended to switch the whole window from one agent to another, or show a fixed split, and I missed shortcuts to change the layout while I work. So I built a small setup instead: a short bash script and a tmux config, with shortcuts to split the view, enlarge an agent when I need to read its work, and add or close panes as tasks come and go.
+
 Each repo gets its own session. When agents are busy with a long task, I detach and leave them running, then run `pa` in another repo to work on something else. Running `pa` in the first repo again takes me back to where I left off.
 
 ## Install
